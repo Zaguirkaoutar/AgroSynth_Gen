@@ -23,3 +23,5 @@ outputs/figures/*
 *.log
 runs/
 wandb/
+data/
+*.zip
