@@ -1,0 +1,23 @@
+upstream: third_party/stylegan2-ada-pytorch
+dataset:
+  manifest: data/splits/train.csv
+  processed_root: data/processed
+  classes: configs/classes.yaml
+  source: PlantVillage
+  bundle: data/stylegan/baseline_a
+  resolution: 256
+training:
+  outdir: checkpoints/baseline_a
+  reports: reports/baseline_a
+  seeds: [42, 123, 2024]
+  gpus: 1
+  cfg: paper256
+  batch: 16
+  workers: 2
+  kimg: 1000
+  snapshot_ticks: 10
+  metrics: [fid50k_full]
+generation:
+  outdir: data/synthetic/baseline_a
+  seeds: [42, 123, 2024]
+  truncation: 1.0

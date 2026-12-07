@@ -23,3 +23,9 @@ outputs/figures/*
 *.log
 runs/
 wandb/
+third_party/stylegan2-ada-pytorch/
+data/splits/*.csv
+data/stylegan/
+data/synthetic/
+checkpoints/
+reports/baseline_a/

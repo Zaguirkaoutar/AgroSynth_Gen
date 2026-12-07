@@ -11,3 +11,8 @@ torch
 torchvision
 tensorboard
 pytest
+click
+requests
+psutil
+scipy
+ninja
