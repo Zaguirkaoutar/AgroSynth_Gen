@@ -1,6 +1,8 @@
 numpy
 pandas
 Pillow
+scipy
+imagehash
 opencv-python
 matplotlib
 scikit-learn

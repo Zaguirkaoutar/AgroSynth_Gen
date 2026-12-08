@@ -1,16 +1,26 @@
 project_name: AgroSynth_Gen
 seed: 42
 image_size: 128
+image_sizes: [128, 256]
 num_classes: 6
 batch_size: 16
 num_workers: 2
 
 data:
-  root: data/processed
-  train_dir: data/processed/train
-  val_dir: data/processed/val
-  test_dir: data/processed/test
-  external_dir: data/raw/plantdoc_external
+  root: data
+  train_dir: data/train
+  val_dir: data/val
+  test_dir: data/test
+  external_dir: data/external_plantdoc
+  train_manifest: data/train.csv
+  val_manifest: data/val.csv
+  test_manifest: data/test.csv
+  external_manifest: data/external_plantdoc.csv
+  n_train: 150
+  n_train_extension: 300
+  n_val: 75
+  n_test: 75
+  hash_threshold: 4
 
 gan:
   experiment: A

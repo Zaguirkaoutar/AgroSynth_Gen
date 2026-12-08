@@ -1,0 +1,76 @@
+{
+  "total_images": 2397,
+  "disk_pngs_verified": 2397,
+  "image_sizes_modes": [
+    [
+      [
+        128,
+        128
+      ],
+      "RGB"
+    ]
+  ],
+  "split_counts": {
+    "train": 900,
+    "external": 597,
+    "test": 450,
+    "val": 450
+  },
+  "label_verification": {
+    "num_classes": 6,
+    "class_to_idx": {
+      "Tomato_Bacterial_Spot": 0,
+      "Tomato_Early_Blight": 1,
+      "Tomato_Healthy": 2,
+      "Tomato_Late_Blight": 3,
+      "Tomato_Leaf_Mold": 4,
+      "Tomato_Septoria_Leaf_Spot": 5
+    },
+    "label_mismatches": 0,
+    "dataset_json_entries": 900
+  },
+  "isolation_verification": {
+    "exact_phash_pv_cross_split": 0,
+    "group_pv_cross_split": 0,
+    "exact_phash_pv_vs_pd": 0,
+    "sha256_pv_cross_split": 0,
+    "sha256_pv_vs_pd": 0,
+    "min_hamming_8orient_pv_vs_pd": 8,
+    "near_dups_pv_vs_pd_le_thr": 0,
+    "pv_split_pairs": {
+      "train_vs_val": {
+        "min_hamming_8orient": 6,
+        "near_dups_le_thr": 0
+      },
+      "train_vs_test": {
+        "min_hamming_8orient": 6,
+        "near_dups_le_thr": 0
+      },
+      "val_vs_test": {
+        "min_hamming_8orient": 6,
+        "near_dups_le_thr": 0
+      }
+    }
+  },
+  "train_full_admissible_per_class": {
+    "Tomato_Bacterial_Spot": 1966,
+    "Tomato_Early_Blight": 850,
+    "Tomato_Healthy": 1428,
+    "Tomato_Late_Blight": 1750,
+    "Tomato_Leaf_Mold": 801,
+    "Tomato_Septoria_Leaf_Spot": 1621
+  },
+  "train_full_admissible_total": 8416,
+  "exported_manifests": {
+    "train": "C:\\Users\\huawe\\AgroSynth_Gen\\data\\train.csv",
+    "val": "C:\\Users\\huawe\\AgroSynth_Gen\\data\\val.csv",
+    "test": "C:\\Users\\huawe\\AgroSynth_Gen\\data\\test.csv",
+    "external": "C:\\Users\\huawe\\AgroSynth_Gen\\data\\external_plantdoc.csv"
+  },
+  "exported_metadata_manifests": {
+    "train": "C:\\Users\\huawe\\AgroSynth_Gen\\data\\metadata\\train.csv",
+    "val": "C:\\Users\\huawe\\AgroSynth_Gen\\data\\metadata\\val.csv",
+    "test": "C:\\Users\\huawe\\AgroSynth_Gen\\data\\metadata\\test.csv",
+    "external": "C:\\Users\\huawe\\AgroSynth_Gen\\data\\metadata\\external_plantdoc.csv"
+  }
+}
