@@ -1,0 +1,38 @@
+{
+  "seed": 42,
+  "hash_threshold": 4,
+  "sizes": [
+    128,
+    256
+  ],
+  "pv_cross_class_removed": 10,
+  "pv_vs_pd_excluded_count": 0,
+  "pv_vs_pd_excluded_examples": [],
+  "isolation_verification": {
+    "exact_phash_pv_cross_split": 0,
+    "group_pv_cross_split": 0,
+    "exact_phash_pv_vs_pd": 0,
+    "sha256_pv_cross_split": 0,
+    "sha256_pv_vs_pd": 0,
+    "min_hamming_8orient_pv_vs_pd": 6,
+    "near_dups_pv_vs_pd_le_thr": 0,
+    "pv_split_pairs": {
+      "train_vs_val": {
+        "min_hamming_8orient": 6,
+        "near_dups_le_thr": 0
+      },
+      "train_vs_test": {
+        "min_hamming_8orient": 6,
+        "near_dups_le_thr": 0
+      },
+      "val_vs_test": {
+        "min_hamming_8orient": 6,
+        "near_dups_le_thr": 0
+      }
+    }
+  },
+  "outputs": {
+    "128": "/kaggle/working/data/128x128",
+    "256": "/kaggle/working/data/256x256"
+  }
+}
