@@ -1,0 +1,13 @@
+source,classe,border_luma,border_std,border_green_frac,center_green_frac
+PlantDoc,Tomato_Bacterial_Spot,111.463,55.348,0.676,0.821
+PlantDoc,Tomato_Early_Blight,100.29,53.293,0.665,0.784
+PlantDoc,Tomato_Healthy,146.895,52.25,0.475,0.762
+PlantDoc,Tomato_Late_Blight,99.694,53.473,0.696,0.772
+PlantDoc,Tomato_Leaf_Mold,108.35,52.416,0.696,0.878
+PlantDoc,Tomato_Septoria_Leaf_Spot,110.565,55.432,0.612,0.773
+PlantVillage,Tomato_Bacterial_Spot,124.311,27.277,0.063,0.93
+PlantVillage,Tomato_Early_Blight,132.382,39.938,0.08,0.75
+PlantVillage,Tomato_Healthy,123.212,29.034,0.033,0.898
+PlantVillage,Tomato_Late_Blight,122.387,32.688,0.069,0.633
+PlantVillage,Tomato_Leaf_Mold,133.326,28.826,0.027,0.761
+PlantVillage,Tomato_Septoria_Leaf_Spot,148.187,27.967,0.041,0.842

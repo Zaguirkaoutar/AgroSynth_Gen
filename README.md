@@ -64,9 +64,9 @@ Tout est réalisé par `scripts/prepare_data.py` (graine fixe : 42) :
 
 1. Vérification des images corrompues.
 2. Détection des quasi-doublons par hachage perceptuel (pHash 64 bits, calculé sur 8 orientations, seuil de Hamming ≤ 4) ; une image est conservée par groupe de quasi-doublons.
-3. Découpage Train / Validation / Test **après** déduplication, pour éviter les fuites. Un contrôle automatique vérifie qu'aucun hachage n'apparaît dans deux partitions.
-4. Même effectif par classe : **150 Train / 75 Val / 75 Test**.
-5. Recadrage centré et redimensionnement en **128×128**, sauvegarde en PNG RGB uint8. La normalisation n'est pas appliquée dans les fichiers : StyleGAN2-ADA convertit lui-même vers [-1, 1], et les classifieurs normalisent dans leur chargeur de données.
+3. Gel des partitions `Train`, `Val` et `Test` **après** déduplication et **avant** le sous-échantillonnage, pour éviter les fuites et permettre l'extension éventuelle à 300 images/classe (`Train complet admissible` = 8 416 images). Un contrôle automatique vérifie l'absence de chevauchement pHash (8 orientations, Hamming ≤ 4) et SHA-256 entre partitions et entre PlantVillage et PlantDoc.
+4. Même effectif actif par classe : **150 Train / 75 Val / 75 Test** (régime de rareté simulée).
+5. Recadrage centré et redimensionnement en **128×128** (et préparation **256×256** disponible depuis les sources d'origine via `scripts/prepare_data.py --sizes 128 256`), sauvegarde en PNG RGB uint8. La normalisation n'est pas appliquée dans les fichiers : StyleGAN2-ADA convertit lui-même vers [-1, 1], et les classifieurs normalisent dans leur chargeur de données.
 
 ### Effectifs
 
@@ -98,11 +98,13 @@ AgroSynth_Gen/
 │   ├── test/                   # 75 images par classe
 │   ├── external_plantdoc/      # PlantDoc, test externe uniquement
 │   ├── metadata.csv            # image, classe, partition, source, pHash, groupe
+│   ├── train.csv / val.csv / test.csv / external_plantdoc.csv
 │   └── class_names.json        # correspondance classe -> indice
 ├── samples/                    # échantillon d'images pour consultation rapide
 ├── reports/                    # Data Card, graphiques, contrôle visuel, statistiques
 ├── scripts/
-│   ├── prepare_data.py         # préparation des données (Nawal)
+│   ├── prepare_data.py         # préparation reproductible 128/256 (Nawal)
+│   ├── audit_data.py           # contrôle anti-fuite, fonds/cadrage et manifestes (Nawal)
 │   ├── generate_images.py      # génération d'images (Hajar)
 │   ├── filter_images.py        # filtrage des images synthétiques (Kaoutar)
 │   └── evaluate.py             # évaluation (Kaoutar)
@@ -116,12 +118,23 @@ AgroSynth_Gen/
 Le script a été exécuté sur Kaggle (PlantVillage ajouté comme entrée du notebook, Internet activé) :
 
 ```bash
-pip install imagehash
+pip install imagehash pyyaml
 git clone https://github.com/pratikkayal/PlantDoc-Dataset.git
-python scripts/prepare_data.py
+python scripts/prepare_data.py --config configs/base.yaml \
+  --pv-root /kaggle/input/datasets/emmarex/plantdisease/PlantVillage \
+  --pd-root PlantDoc-Dataset \
+  --out-dir /kaggle/working/data \
+  --reports-dir /kaggle/working/reports \
+  --sizes 128 256 --make-zips
 ```
 
-Les chemins `PV_ROOT`, `PD_ROOT` et `OUT` sont définis en haut du script ; adapter `PV_ROOT` et `OUT` hors de Kaggle. Avec la même graine, les partitions obtenues sont identiques.
+Pour auditer le jeu déjà déposé dans `data/` et régénérer les manifestes CSV et graphiques de contrôle :
+
+```bash
+python scripts/audit_data.py --data-dir data --reports-dir reports
+```
+
+Avec la même graine (`42`), les partitions obtenues sont identiques.
 
 ## Utiliser les données
 
