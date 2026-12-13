@@ -14,15 +14,23 @@ from src.gan.baseline import (
     prepare_dataset,
     project_path,
     read_bundle,
+    read_classes,
     snapshot_dataset,
     upstream_path,
+    validate_snapshot_variant,
 )
 from src.gan.curves import export_curves
+from src.gan.nvlabs_launcher import run_training_cli
 
 
 def main(default_config=DEFAULT_CONFIG, launcher=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=default_config)
+    if launcher:
+        parser.add_argument(
+            "--reference-config", type=Path, default=DEFAULT_CONFIG,
+            help="Configuration Baseline A appariée",
+        )
     parser.add_argument("--seed", type=int)
     parser.add_argument(
         "--resume",
@@ -56,6 +64,7 @@ def main(default_config=DEFAULT_CONFIG, launcher=None) -> None:
     if args.resume:
         snapshot = args.resume.resolve()
         previous_archive, previous = snapshot_dataset(snapshot)
+        validate_snapshot_variant(previous, config)
         if previous_archive != archive:
             parser.error("dataset.bundle doit désigner le ZIP utilisé par le snapshot.")
         if args.seed is None:
@@ -66,8 +75,14 @@ def main(default_config=DEFAULT_CONFIG, launcher=None) -> None:
         parser.error(f"Seed hors configuration : {seed}")
     if not archive.is_file():
         parser.error("ZIP Train absent. Lancer --prepare-only.")
-    read_bundle(archive)
+    bundle = read_bundle(archive)
+    if bundle["classes"] != read_classes(project_path(config["dataset"]["classes"])):
+        parser.error("L’ordre des classes du ZIP diffère de celui du YAML.")
 
+    launch = (
+        launcher(args.config, args.reference_config)
+        if launcher else [str(Path(__file__).resolve()), "--nvlabs", str(args.config.resolve())]
+    )
     outdir = project_path(settings["outdir"])
     if not args.dry_run:
         outdir.mkdir(parents=True, exist_ok=True)
@@ -75,7 +90,7 @@ def main(default_config=DEFAULT_CONFIG, launcher=None) -> None:
     metrics = ",".join(settings["metrics"]) or "none"
     command = [
         sys.executable,
-        *(launcher(args.config) if launcher else [str(upstream / "train.py")]),
+        *launch,
         f"--outdir={outdir}",
         f"--data={archive}",
         "--cond=1",
@@ -105,6 +120,11 @@ def main(default_config=DEFAULT_CONFIG, launcher=None) -> None:
 
 if __name__ == "__main__":
     try:
-        main()
+        if sys.argv[1:2] == ["--nvlabs"]:
+            config_path = Path(sys.argv[2])
+            del sys.argv[1:3]
+            run_training_cli(load_config(config_path))
+        else:
+            main()
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

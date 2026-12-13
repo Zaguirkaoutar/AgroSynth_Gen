@@ -65,21 +65,20 @@ def snapshot_dataset(snapshot: Path) -> tuple[Path, dict]:
     return Path(dataset["path"]), options
 
 
-def prepare_dataset(config: dict, upstream: Path) -> Path:
-    settings = config["dataset"]
-    bundle = project_path(settings["bundle"])
-    if bundle.exists():
-        raise ValueError(
-            f"{bundle} existe déjà. Choisir un nouveau chemin dataset.bundle."
-        )
-    if settings["resolution"] != 256:
-        raise ValueError("Baseline A attend une résolution de 256 px.")
+def validate_snapshot_variant(options: dict, config: dict) -> None:
+    """Check that a snapshot and its destination configuration use the same loss."""
+    expected = (
+        "src.gan.improved_loss.ClassCoherenceLoss"
+        if "coherence" in config
+        else "training.loss.StyleGAN2Loss"
+    )
+    actual = options.get("loss_kwargs", {}).get("class_name")
+    if actual != expected:
+        raise ValueError(f"Variante de snapshot incompatible : {actual!r}, attendu {expected}.")
 
-    manifest = project_path(settings["manifest"])
-    if manifest.name != "train.csv":
-        raise ValueError("dataset.manifest doit désigner un fichier train.csv.")
-    manifest_hash = file_hash(manifest)
-    class_config = load_config(project_path(settings["classes"]))
+
+def read_classes(path: Path) -> list[str]:
+    class_config = load_config(path)
     classes = (
         class_config["classes"] if isinstance(class_config, dict) else class_config
     )
@@ -95,6 +94,24 @@ def prepare_dataset(config: dict, upstream: Path) -> Path:
         raise ValueError(
             "classes.yaml doit contenir une liste ordonnée de classes distinctes."
         )
+    return classes
+
+
+def prepare_dataset(config: dict, upstream: Path) -> Path:
+    settings = config["dataset"]
+    bundle = project_path(settings["bundle"])
+    if bundle.exists():
+        raise ValueError(
+            f"{bundle} existe déjà. Choisir un nouveau chemin dataset.bundle."
+        )
+    if settings["resolution"] != 256:
+        raise ValueError("Baseline A attend une résolution de 256 px.")
+
+    manifest = project_path(settings["manifest"])
+    if manifest.name != "train.csv":
+        raise ValueError("dataset.manifest doit désigner un fichier train.csv.")
+    manifest_hash = file_hash(manifest)
+    classes = read_classes(project_path(settings["classes"]))
     class_ids = {name: index for index, name in enumerate(classes)}
     processed_root = project_path(settings["processed_root"])
     counts = dict.fromkeys(classes, 0)

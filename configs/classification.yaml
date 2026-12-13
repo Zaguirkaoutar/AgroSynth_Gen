@@ -1,0 +1,13 @@
+metadata: data/metadata.csv
+classes: configs/classes.yaml
+data_root: data
+seeds: [42, 123, 2024]
+image_size: 64
+epochs: 8
+batch_size: 32
+learning_rate: 0.002
+threads: 4
+# 5 and 10 synthetic images per 150 real images in each class.
+synthetic_ratios: [0.03333333333333333, 0.06666666666666667]
+filtered_ratio: 0.03333333333333333
+bootstrap_draws: 1000

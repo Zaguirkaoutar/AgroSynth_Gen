@@ -1,0 +1,7 @@
+classe,pv_brut,pv_corrompues,pv_apres_dedup,train,val,test,plantdoc_brut,plantdoc_corrompues,plantdoc_apres_dedup
+Tomato_Bacterial_Spot,2127,0,2116,150,75,75,110,0,107
+Tomato_Early_Blight,1000,0,1000,150,75,75,88,0,84
+Tomato_Healthy,1591,0,1578,150,75,75,63,0,63
+Tomato_Late_Blight,1909,0,1900,150,75,75,111,0,107
+Tomato_Leaf_Mold,952,0,951,150,75,75,91,0,91
+Tomato_Septoria_Leaf_Spot,1771,0,1771,150,75,75,151,0,145

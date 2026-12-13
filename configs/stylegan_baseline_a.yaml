@@ -1,7 +1,7 @@
 upstream: third_party/stylegan2-ada-pytorch
 dataset:
   manifest: data/splits/train.csv
-  processed_root: data/processed
+  processed_root: data/train
   classes: configs/classes.yaml
   source: PlantVillage
   bundle: data/stylegan/baseline_a
@@ -12,12 +12,15 @@ training:
   seeds: [42, 123, 2024]
   gpus: 1
   cfg: paper256
+  G_lr: 0.0015
+  D_lr: 0.0015
+  r1_gamma: 10
   batch: 16
   workers: 2
   kimg: 1000
-  snapshot_ticks: 10
+  snapshot_ticks: 125  # NVlabs: 4 kimg par tick, soit une cadence nominale de 500 kimg.
   metrics: [fid50k_full]
 generation:
   outdir: data/synthetic/baseline_a
   seeds: [42, 123, 2024]
-  truncation: 1.0
+  truncation: 0.7

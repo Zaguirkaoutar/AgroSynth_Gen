@@ -1,0 +1,8 @@
+{
+  "Tomato_Bacterial_Spot": 0,
+  "Tomato_Early_Blight": 1,
+  "Tomato_Healthy": 2,
+  "Tomato_Late_Blight": 3,
+  "Tomato_Leaf_Mold": 4,
+  "Tomato_Septoria_Leaf_Spot": 5
+}

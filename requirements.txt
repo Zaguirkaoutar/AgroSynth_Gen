@@ -7,6 +7,8 @@ scikit-learn
 scikit-image
 tqdm
 PyYAML
+# Installer d’abord les variantes PyTorch et torchvision compatibles avec le
+# runtime cible. Le README décrit le choix CPU ou CUDA et le diagnostic NVlabs.
 torch
 torchvision
 tensorboard
@@ -16,3 +18,4 @@ requests
 psutil
 scipy
 ninja
+lpips==0.1.4

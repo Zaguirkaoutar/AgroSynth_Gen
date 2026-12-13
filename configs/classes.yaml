@@ -1,0 +1,7 @@
+classes:
+  - Tomato_Bacterial_Spot
+  - Tomato_Early_Blight
+  - Tomato_Healthy
+  - Tomato_Late_Blight
+  - Tomato_Leaf_Mold
+  - Tomato_Septoria_Leaf_Spot

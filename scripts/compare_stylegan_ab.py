@@ -14,6 +14,8 @@ from src.gan.curves import export_curves, records
 
 
 def compare(args):
+    if args.output.exists():
+        raise FileExistsError(f"Dossier de comparaison déjà présent : {args.output}")
     import numpy as np
     import torch
     from matplotlib.figure import Figure
@@ -30,6 +32,8 @@ def compare(args):
     for key in (
         "random_seed", "total_kimg", "training_set_kwargs", "batch_size",
         "G_kwargs", "D_kwargs", "G_opt_kwargs", "D_opt_kwargs", "augment_kwargs",
+        "num_gpus", "batch_gpu", "data_loader_kwargs", "ema_kimg", "ema_rampup",
+        "ada_target", "resume_pkl", "metrics",
     ):
         if options[0].get(key) != options[1].get(key):
             raise ValueError(f"Runs non appariés pour {key}.")
@@ -72,7 +76,7 @@ def compare(args):
                     axes[i, j].set_title(f"{variant} · {label} · {seed}")
                     axes[i, j].axis("off")
 
-    args.output.mkdir(parents=True, exist_ok=True)
+    args.output.mkdir(parents=True)
     montage.savefig(args.output / "exemples.png", dpi=150)
     with (args.output / "predictions.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
@@ -121,4 +125,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, KeyError, ImportError) as error:
+        sys.exit(str(error))

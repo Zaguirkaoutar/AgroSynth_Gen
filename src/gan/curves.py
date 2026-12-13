@@ -16,12 +16,20 @@ def records(path: Path):
 
 
 def export_curves(run: Path, destination: Path) -> None:
-    losses = {"Loss/G/loss": [], "Loss/D/loss": []}
+    losses = {
+        "Loss/G/loss": [],
+        "Loss/D/loss": [],
+        "Loss/r1_penalty": [],
+        "Loss/D/reg": [],
+        "Loss/G/coherence": [],
+        "Loss/G/total": [],
+    }
     for record in records(run / "stats.jsonl"):
         kimg = record["Progress/kimg"]["mean"]
         for name, points in losses.items():
-            value = record.get(name, {}).get("mean")
-            if value is not None and math.isfinite(value):
+            stat = record.get(name, {})
+            value = stat.get("mean")
+            if stat.get("num", 1) > 0 and value is not None and math.isfinite(value):
                 points.append((kimg, value))
 
     fid = {}
@@ -44,14 +52,17 @@ def export_curves(run: Path, destination: Path) -> None:
     ):
         if not any(series.values()):
             continue
+        csv_path = destination / f"{filename}.csv"
+        png_path = destination / f"{filename}.png"
+        for path in (csv_path, png_path):
+            if path.exists():
+                raise FileExistsError(f"Rapport déjà présent : {path}")
         from matplotlib.figure import Figure
 
         destination.mkdir(parents=True, exist_ok=True)
         figure = Figure(figsize=(8, 4), layout="tight")
         axes = figure.subplots()
-        with (destination / f"{filename}.csv").open(
-            "w", encoding="utf-8", newline=""
-        ) as stream:
+        with csv_path.open("x", encoding="utf-8", newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(["kimg", "metric", "value"])
             for name, points in series.items():
@@ -66,4 +77,5 @@ def export_curves(run: Path, destination: Path) -> None:
                     )
         axes.set(xlabel="Milliers d’images vus pendant ce segment", ylabel=title)
         axes.legend()
-        figure.savefig(destination / f"{filename}.png", dpi=150)
+        with png_path.open("xb") as stream:
+            figure.savefig(stream, format="png", dpi=150)

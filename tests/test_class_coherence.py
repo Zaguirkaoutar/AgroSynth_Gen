@@ -19,7 +19,8 @@ def test_frozen_classifier_backpropagates_requested_class(monkeypatch):
         sys.modules, "fake_aux",
         SimpleNamespace(load_classifier=lambda _: classifier, predict_proba=classifier),
     )
-    auxiliary = AuxiliaryClassifier("fake_aux", "unused", 4, [0]*3, [1]*3, "cpu")
+    # Center the classifier inputs so zero GAN output gives equal logits.
+    auxiliary = AuxiliaryClassifier("fake_aux", "unused", 4, [0.5]*3, [1]*3, "cpu")
     images = torch.nn.Parameter(torch.zeros(2, 3, 8, 8))
     targets = torch.eye(2)
     loss = auxiliary.loss(images, targets)

@@ -6,12 +6,20 @@ import sys
 from pathlib import Path
 
 from train_baseline_a import main
-from src.gan.baseline import DEFAULT_CONFIG, ROOT, load_config, project_path, upstream_path
+
+from src.gan.baseline import (
+    DEFAULT_CONFIG,
+    ROOT,
+    load_config,
+    project_path,
+    read_classes,
+)
+from src.gan.nvlabs_launcher import run_training_cli
 
 
-def launch_arguments(path):
+def launch_arguments(path, reference=DEFAULT_CONFIG):
     config = load_config(path)
-    baseline = load_config(DEFAULT_CONFIG)
+    baseline = load_config(reference)
     if any(config[key] != baseline[key] for key in ("upstream", "dataset")):
         raise ValueError("B doit utiliser les mêmes données et le même NVlabs que A.")
     for key, value in baseline["training"].items():
@@ -31,6 +39,8 @@ def launch_nvlabs(path):
     if weight and not checkpoint.is_file() and "--dry-run" not in sys.argv:
         raise ValueError(f"Checkpoint auxiliaire absent : {checkpoint}")
     classifier["checkpoint"] = str(checkpoint)
+    if classifier["module"] == "src.classifier":
+        classifier["class_names"] = read_classes(project_path(config["dataset"]["classes"]))
     if classifier["image_size"] <= 0 or len(classifier["mean"]) != 3 or (
         len(classifier["std"]) != 3
         or any(not math.isfinite(x) or x <= 0 for x in classifier["std"])
@@ -38,22 +48,13 @@ def launch_nvlabs(path):
     ):
         raise ValueError("Prétraitement RGB invalide.")
 
-    sys.path.insert(0, str(upstream_path(config)))
-    import train
-
-    original_setup = train.setup_training_loop_kwargs
-
-    def setup(**kwargs):
-        description, options = original_setup(**kwargs)
-        options.loss_kwargs.update(
+    def configure_loss(loss_kwargs):
+        loss_kwargs.update(
             class_name="src.gan.improved_loss.ClassCoherenceLoss",
             coherence_weight=weight,
             classifier=classifier,
         )
-        return f"coherence-{description}", options
-
-    train.setup_training_loop_kwargs = setup
-    train.main()
+    run_training_cli(config, configure_loss)
 
 
 if __name__ == "__main__":

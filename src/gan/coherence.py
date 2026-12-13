@@ -7,11 +7,17 @@ from torch.nn import functional as F
 
 
 class AuxiliaryClassifier:
-    def __init__(self, module, checkpoint, image_size, mean, std, device):
+    def __init__(self, module, checkpoint, image_size, mean, std, device,
+                 class_names=None):
         self.api = import_module(module)
         self.model = self.api.load_classifier(checkpoint)
         if not isinstance(self.model, torch.nn.Module):
             raise TypeError("load_classifier doit retourner le module PyTorch a geler.")
+        declared = getattr(self.model, "classes", None)
+        if class_names is not None and tuple(declared or ()) != tuple(class_names):
+            raise ValueError("L'ordre des classes du classificateur auxiliaire diffère.")
+        if getattr(self.model, "image_size", image_size) != image_size:
+            raise ValueError("La taille d'entrée du classificateur auxiliaire diffère.")
         self.model.to(device).eval().requires_grad_(False)
         self.predict = getattr(self.model, "predict_proba", None)
         if self.predict is None:
