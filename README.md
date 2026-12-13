@@ -34,20 +34,19 @@ AgroSynth_Gen/
 │   └── evaluation/             # image_quality.py (FID, KID non biaisé)
 ├── scripts/                    # CLI reproductibles (export 256, audit, train_transfer, eval_gan_val, etc.)
 ├── notebooks/
-│   └── colab_stylegan2_transfer_t4.ipynb   # Notebook Colab T4 propre (20 + 40 + 40 kimg)
-├── tests/                      # 15 tests unitaires pytest
+│   ├── AgroSynth_Gen_Colab_T4_Final.ipynb  # Notebook autonome nettoyé (résultats & visuels intégrés)
+│   └── colab_stylegan2_transfer_t4.ipynb   # Notebook Colab T4 reproductible (20 + 40 + 40 kimg)
+├── tests/                      # Tests unitaires pytest
+├── samples/                    # Aperçus légers d'images par classe et partition (242 fichiers)
 ├── reports/
+│   ├── README.md               # Index des audits, données avant/après et traces T4
 │   ├── inventaire_projet.md    # Inventaire exhaustif (18 tâches)
 │   ├── data_checks.md          # Audit complet anti-fuite et déduplication (9 350 -> 9 316)
-│   ├── dataset_before_after.md # Comparaison avant/après (agrandi -> 256 natif)
+│   ├── dataset_before_after.md # Comparaison avant/après (agrandi -> 256 natif) + dataset_before_after.png
 │   ├── data_card.md            # Data Card (rareté simulée, manifeste reconstruit, licences)
 │   ├── rapport_final.md        # Synthèse Markdown complète
-│   ├── latex/                  # Rapport final LaTeX FR (rapport.tex, rapport.pdf, refs.bib, figures/)
-│   ├── ieee/                   # Article IEEE EN 6 pages (AgroSynth_Gen_IEEE_Final.pdf/.tex, article_ieee.tex, refs.bib, audits)
-│   ├── presentation/           # Soutenance 10 diapositives (presentation.pptx + notes & 7 Q/R)
-│   ├── transfer_t4/            # Résultats finaux T4 (comparison_val.*, stats.jsonl, training_options.json, extraits 6x6, courbes)
-│   └── figures_rapport/        # Grilles Train 256x256, matrices de confusion, avant/après, courbes, diagramme pipeline
-├── data/                       # HORS GIT (données brutes, PNG, train_256.zip, val_256.zip)
+│   └── transfer_t4/            # Résultats finaux T4 (comparison_val.*, stats.jsonl, training_options.json, extraits 6x6, courbes)
+├── data/                       # Archives lourdes HORS GIT (train_256.zip, val_256.zip sur Google Drive)
 ├── archives/                   # HORS GIT (snapshots, archives historiques)
 └── third_party/                # HORS GIT (NVlabs/stylegan2-ada-pytorch épinglé à d72cc7d)
 ```
@@ -168,12 +167,11 @@ python -B scripts/eval_gan_val.py \
 
 ## Livrables du projet
 
-- **Rapport final LaTeX (FR)** : [`reports/latex/rapport.tex`](reports/latex/rapport.tex) et [`reports/latex/rapport.pdf`](reports/latex/rapport.pdf) (`pdflatex` + `bibtex`, bibliographie [`reports/latex/refs.bib`](reports/latex/refs.bib))
-- **Article IEEE (EN, 6 pages US Letter)** : [`reports/ieee/AgroSynth_Gen_IEEE_Final.pdf`](reports/ieee/AgroSynth_Gen_IEEE_Final.pdf), [`reports/ieee/AgroSynth_Gen_IEEE_Final.tex`](reports/ieee/AgroSynth_Gen_IEEE_Final.tex) (`IEEEtran` + [`reports/ieee/refs.bib`](reports/ieee/refs.bib)), audits [`IEEE_FORMAT_AUDIT.md`](reports/ieee/IEEE_FORMAT_AUDIT.md) et [`IEEE_REMAINING_ISSUES.md`](reports/ieee/IEEE_REMAINING_ISSUES.md)
-- **Présentation finale (10 diapos + notes orales + 7 Q/R)** : [`reports/presentation/presentation.pptx`](reports/presentation/presentation.pptx) (générateur natif [`scripts/build_presentation_pptx.py`](scripts/build_presentation_pptx.py))
+- **Dataset avant / après & audit anti-fuite** : [`reports/dataset_before_after.md`](reports/dataset_before_after.md), [`reports/dataset_before_after.png`](reports/dataset_before_after.png), [`reports/data_checks.md`](reports/data_checks.md), [`reports/data_card.md`](reports/data_card.md)
+- **Notebooks Colab T4 finalisés** : [`notebooks/AgroSynth_Gen_Colab_T4_Final.ipynb`](notebooks/AgroSynth_Gen_Colab_T4_Final.ipynb) *(version nettoyée autonome)* et [`notebooks/colab_stylegan2_transfer_t4.ipynb`](notebooks/colab_stylegan2_transfer_t4.ipynb)
 - **Résultats bruts & courbes Colab T4** : [`reports/transfer_t4/`](reports/transfer_t4/) (`comparison_val.json`, `comparison_val_grid.png`, `stats.jsonl`, `training_options.json`, extraits `6×6`, `transfer_losses.png`)
-- **Notebook Colab T4 finalisé** : [`notebooks/colab_stylegan2_transfer_t4.ipynb`](notebooks/colab_stylegan2_transfer_t4.ipynb)
-- **Inventaire & audits** : [`reports/inventaire_projet.md`](reports/inventaire_projet.md), [`reports/dataset_before_after.md`](reports/dataset_before_after.md), [`reports/data_checks.md`](reports/data_checks.md), [`reports/rapport_final.md`](reports/rapport_final.md)
+- **Inventaire & synthèse** : [`reports/inventaire_projet.md`](reports/inventaire_projet.md), [`reports/rapport_final.md`](reports/rapport_final.md), [`reports/README.md`](reports/README.md)
+- **Livrables académiques compilés *(hors Git — conservés localement / remis séparément)*** : rapport LaTeX/PDF (`reports/latex/`), article IEEE (`reports/ieee/`) et présentation (`reports/presentation/`).
 
 ---
 
