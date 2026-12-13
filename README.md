@@ -1,160 +1,188 @@
 # AgroSynth Gen
 
-**Synthèse de symptômes végétaux par StyleGAN2-ADA**
-Projet d'intelligence artificielle générative visuelle, domaine : agriculture intelligente.
+**Synthèse d'images de maladies foliaires de la tomate par StyleGAN2-ADA conditionnel**
 
-## Description
+Projet d'intelligence artificielle générative visuelle appliqué à l'agriculture intelligente. AgroSynth Gen étudie la génération d'images synthétiques natives `256×256` sur **6 classes de feuilles de tomate** (PlantVillage, rareté simulée à 150 images/classe ; PlantDoc en test externe) par **transfert strict depuis FFHQ-256 vers StyleGAN2-ADA conditionnel**, avec un protocole anti-fuite audité et une évaluation transparente des résultats et limites.
 
-Les modèles de classification des maladies végétales ont besoin de beaucoup d'images, alors que certaines maladies en ont très peu dans les jeux de données publics. AgroSynth Gen génère des images artificielles de feuilles de tomate malades avec un modèle génératif **StyleGAN2-ADA conditionnel** (entraîné depuis zéro), puis mesure expérimentalement si ces images améliorent la classification.
+> **Règle scientifique (`agent.md`) :** l'amélioration de la classification n'est pas supposée — elle doit être démontrée expérimentalement. Chaque étape non exécutée est explicitement indiquée « non réalisée ».
 
-**Problématique :** comment générer des images réalistes de feuilles de tomate présentant différentes maladies afin d'augmenter les données disponibles et d'améliorer les performances des classifieurs ?
-
-> L'amélioration des performances n'est pas garantie : elle doit être démontrée expérimentalement.
-
-## Objectifs
-
-- Préparer un jeu de données propre, sans fuite entre partitions.
-- Entraîner StyleGAN2-ADA et générer des images par classe de maladie.
-- Comparer trois configurations :
-  - **A** : StyleGAN2-ADA conditionnel standard (référence) ;
-  - **B** : ajout d'une perte de cohérence de classe (classifieur auxiliaire gelé) ;
-  - **C** : filtrage des images générées (confiance du classifieur + distance aux images réelles).
-- Entraîner un même classifieur avec images réelles seules, réelles + augmentation classique, réelles + synthétiques, puis comparer (Macro F1, rappel par classe, précision), avec au moins 3 graines.
-- Tester la généralisation sur PlantDoc (aucun réentraînement sur ce jeu).
+---
 
 ## Équipe et organisation
 
-| Membre | Responsabilité | Branche |
+| Membre | Responsabilité | Branche Git |
 |---|---|---|
-| Nawal | Collecte et préparation des données | `feature/data-preprocessing` |
-| Hajar | StyleGAN2-ADA et génération d'images | `feature/stylegan-training` |
-| Kaoutar | Classification, filtrage et évaluation | `feature/evaluation-filtering` |
+| **Nawal** | Collecte, nettoyage pHash, splits, Data Card, audit anti-fuite et export natif `256×256` | `feature/data-preprocessing` |
+| **Hajar** | Environnement GPU Colab T4, StyleGAN2-ADA, transfert strict `FFHQ-256`, entraînement et évaluation Val | `feature/stylegan-training` |
+| **Kaoutar** | Classifieur auxiliaire, amélioration B (CPU), filtrage C, classification E1–E3 et test externe PlantDoc | `feature/evaluation-filtering` |
 
-La branche `main` contient la version intégrée du projet.
+L'inventaire complet des 18 tâches (réalisées, partielles, échecs, correctifs et non réalisées) est disponible dans [`reports/inventaire_projet.md`](reports/inventaire_projet.md).
 
-## Données
-
-### Sources
-
-| Jeu de données | Source | Usage |
-|---|---|---|
-| PlantVillage | [Kaggle : emmarex/plantdisease](https://www.kaggle.com/datasets/emmarex/plantdisease) | Entraînement du générateur et des classifieurs, validation, test |
-| PlantDoc | [GitHub : pratikkayal/PlantDoc-Dataset](https://github.com/pratikkayal/PlantDoc-Dataset) | **Test externe uniquement** |
-
-PlantDoc n'est jamais utilisé pour entraîner le générateur ni pour choisir des paramètres.
-
-### Classes retenues
-
-6 classes de tomate, présentes dans les deux jeux de données :
-
-| Classe (nom court) | Dossier PlantVillage | Dossier PlantDoc |
-|---|---|---|
-| Tomato_Healthy | `Tomato_healthy` | `Tomato leaf` |
-| Tomato_Early_Blight | `Tomato_Early_blight` | `Tomato Early blight leaf` |
-| Tomato_Late_Blight | `Tomato_Late_blight` | `Tomato leaf late blight` |
-| Tomato_Bacterial_Spot | `Tomato_Bacterial_spot` | `Tomato leaf bacterial spot` |
-| Tomato_Leaf_Mold | `Tomato_Leaf_Mold` | `Tomato mold leaf` |
-| Tomato_Septoria_Leaf_Spot | `Tomato_Septoria_leaf_spot` | `Tomato Septoria leaf spot` |
-
-La classe PlantDoc `Tomato leaf` est interprétée comme une feuille saine.
-
-### Préparation
-
-Tout est réalisé par `scripts/prepare_data.py` (graine fixe : 42) :
-
-1. Vérification des images corrompues.
-2. Détection des quasi-doublons par hachage perceptuel (pHash 64 bits, calculé sur 8 orientations, seuil de Hamming ≤ 4) ; une image est conservée par groupe de quasi-doublons.
-3. Gel des partitions `Train`, `Val` et `Test` **après** déduplication et **avant** le sous-échantillonnage, pour éviter les fuites et permettre l'extension éventuelle à 300 images/classe (`Train complet admissible` = 8 416 images). Un contrôle automatique vérifie l'absence de chevauchement pHash (8 orientations, Hamming ≤ 4) et SHA-256 entre partitions et entre PlantVillage et PlantDoc.
-4. Même effectif actif par classe : **150 Train / 75 Val / 75 Test** (régime de rareté simulée).
-5. Recadrage centré et redimensionnement en **128×128** (et préparation **256×256** disponible depuis les sources d'origine via `scripts/prepare_data.py --sizes 128 256`), sauvegarde en PNG RGB uint8. La normalisation n'est pas appliquée dans les fichiers : StyleGAN2-ADA convertit lui-même vers [-1, 1], et les classifieurs normalisent dans leur chargeur de données.
-
-### Effectifs
-
-| Classe | PlantVillage brut | Après dédup. | Train | Val | Test | PlantDoc (après dédup.) |
-|---|---|---|---|---|---|---|
-| Tomato_Bacterial_Spot | 2127 | 2116 | 150 | 75 | 75 | 107 |
-| Tomato_Early_Blight | 1000 | 1000 | 150 | 75 | 75 | 84 |
-| Tomato_Healthy | 1591 | 1578 | 150 | 75 | 75 | 63 |
-| Tomato_Late_Blight | 1909 | 1900 | 150 | 75 | 75 | 107 |
-| Tomato_Leaf_Mold | 952 | 951 | 150 | 75 | 75 | 91 |
-| Tomato_Septoria_Leaf_Spot | 1771 | 1771 | 150 | 75 | 75 | 145 |
-
-Aucune image corrompue n'a été détectée. Détails dans `reports/data_card.md` et `reports/stats_par_classe.csv`.
-
-### Remarques et limites
-
-- Le fond et l'éclairage varient selon la classe dans PlantVillage (biais connu) : un classifieur peut s'appuyer sur le fond plutôt que sur la maladie, ce qui peut limiter la généralisation sur PlantDoc.
-- PlantDoc est petit (63 à 145 images par classe) : les résultats du test externe auront de larges intervalles de confiance.
-- Le seuil du pHash est un choix empirique ; il retire les quasi-doublons stricts mais pas forcément deux photos différentes de la même feuille.
-- Licences : à vérifier sur les pages des deux jeux de données avant toute redistribution.
+---
 
 ## Structure du dépôt
 
-```
+```text
 AgroSynth_Gen/
-├── data/
-│   ├── train/                  # 150 images par classe + dataset.json (labels StyleGAN2-ADA)
-│   ├── val/                    # 75 images par classe
-│   ├── test/                   # 75 images par classe
-│   ├── external_plantdoc/      # PlantDoc, test externe uniquement
-│   ├── metadata.csv            # image, classe, partition, source, pHash, groupe
-│   ├── train.csv / val.csv / test.csv / external_plantdoc.csv
-│   └── class_names.json        # correspondance classe -> indice
-├── samples/                    # échantillon d'images pour consultation rapide
-├── reports/                    # Data Card, graphiques, contrôle visuel, statistiques
-├── scripts/
-│   ├── prepare_data.py         # préparation reproductible 128/256 (Nawal)
-│   ├── audit_data.py           # contrôle anti-fuite, fonds/cadrage et manifestes (Nawal)
-│   ├── generate_images.py      # génération d'images (Hajar)
-│   ├── filter_images.py        # filtrage des images synthétiques (Kaoutar)
-│   └── evaluate.py             # évaluation (Kaoutar)
-├── configs/  docs/  notebooks/  outputs/  src/  tests/
-├── requirements.txt
-└── pyproject.toml
+├── agent.md, README.md, requirements.txt, pyproject.toml, .gitignore
+├── configs/                    # classes.yaml, stylegan_baseline_a.yaml, improved_b, classification
+├── src/
+│   ├── data/                   # catalog.py (audit des splits, pHash)
+│   ├── gan/                    # baseline.py, transfer.py (sans broadcast), coherence.py, improved_loss.py, curves.py
+│   ├── classifier/             # experiments.py (LeafCNN)
+│   ├── filtering/              # coverage.py (filtrage C)
+│   └── evaluation/             # image_quality.py (FID, KID non biaisé)
+├── scripts/                    # CLI reproductibles (export 256, audit, train_transfer, eval_gan_val, etc.)
+├── notebooks/
+│   ├── AgroSynth_Gen_Colab_T4_Final.ipynb  # Notebook autonome nettoyé (résultats & visuels intégrés)
+│   └── colab_stylegan2_transfer_t4.ipynb   # Notebook Colab T4 reproductible (20 + 40 + 40 kimg)
+├── tests/                      # Tests unitaires pytest
+├── samples/                    # Aperçus légers d'images par classe et partition (242 fichiers)
+├── reports/
+│   ├── README.md               # Index des audits, données avant/après et traces T4
+│   ├── inventaire_projet.md    # Inventaire exhaustif (18 tâches)
+│   ├── data_checks.md          # Audit complet anti-fuite et déduplication (9 350 -> 9 316)
+│   ├── dataset_before_after.md # Comparaison avant/après (agrandi -> 256 natif) + dataset_before_after.png
+│   ├── data_card.md            # Data Card (rareté simulée, manifeste reconstruit, licences)
+│   ├── rapport_final.md        # Synthèse Markdown complète
+│   └── transfer_t4/            # Résultats finaux T4 (comparison_val.*, stats.jsonl, training_options.json, extraits 6x6, courbes)
+├── data/                       # Archives lourdes HORS GIT (train_256.zip, val_256.zip sur Google Drive)
+├── archives/                   # HORS GIT (snapshots, archives historiques)
+└── third_party/                # HORS GIT (NVlabs/stylegan2-ada-pytorch épinglé à d72cc7d)
 ```
 
-## Reproduire la préparation des données
+---
 
-Le script a été exécuté sur Kaggle (PlantVillage ajouté comme entrée du notebook, Internet activé) :
+## Environnement d'exécution
+
+### 1. Entraînement GAN (Google Colab T4)
+- **GPU** : NVIDIA Tesla T4 (1 GPU, stockage persistant Google Drive).
+- **Runtime constaté (12–13/12/2026)** : Python `3.13.18`, PyTorch `2.14.1+cu130`, dépôt NVlabs épinglé au commit `d72cc7d041b42ec8e806021a205ed9349f87c6a4` *(plugins CUDA `bias_act_plugin` et `upfirdn2d_plugin` compilés ; `conv2d_gradfix` et `grid_sample_gradfix` en repli PyTorch natif ; un essai préliminaire archivé le 11/12/2026 dans `reports/t4_dry_run_review.md` utilisait `PyTorch 2.11.0+cu130`)*.
+- **Ressources et temps mesurés (`reports/transfer_t4/{20,60,100}/stats.jsonl`)** :
+  - **Débit régime établi** : `74,8–76,9 s/kimg` (moyenne **`76,4 s/kimg`**, ≈ `77 s/kimg`).
+  - **Durées exactes** : Seg. 1 (`20 kimg`) **`27 min 36 s`**, Seg. 2 (`+40 kimg`) **`53 min 34 s`**, Seg. 3 (`+40 kimg`) **`53 min 38 s`** → **Total `2 h 14 min 48 s`** (`8 087,8 s`).
+  - **Mémoire GPU** : pic initial (tick 0) **`9,14 Go`**, régime établi **`4,79–4,91 Go`** (précision mixte `num_fp16_res=4` : FP16 dès `32×32`, FP32 `≤ 16×16` ; RAM CPU `3,89–4,51 Go`).
+- **Correctifs PyTorch 2.x (appliqués uniquement dans la copie Colab via la cellule 3 du notebook, sans modifier `third_party/` local)** :
+  1. `torch_utils/custom_ops.py` : enregistrement dans `sys.modules` du module retourné par `torch.utils.cpp_extension.load` (corrige `ModuleNotFoundError`).
+  2. `torch_utils/misc.py` (ligne 115, `InfiniteSampler`) : `super().__init__(dataset)` → `super().__init__()`.
+
+### 2. Audit des données, tests et classification exploratoire (machine locale CPU)
+- **OS & Python** : Windows, Python `3.12.10`.
+- **Dépendances principales** : PyTorch `2.15.0+cpu`, torchvision `0.29.2+cpu`, `lpips==0.1.4` et paquets listés dans [`requirements.txt`](requirements.txt).
+
+---
+
+## Installation et gestion des fichiers volumineux
+
+Les fichiers volumineux ne sont **jamais versionnés dans Git** (exclus par [`.gitignore`](.gitignore), tandis que le code `src/data/` reste bien versionné) :
+- `data/` (images brutes/traitées, `data/train_256.zip` ~177 Mo SHA-256 `82bb09fc...`, `data/val_256.zip` ~89 Mo SHA-256 `72aaec5f...`) ;
+- snapshots `.pkl`, checkpoints `.pt`/`.pth`, archives `.zip`/`.tar.gz`, ainsi que les journaux bruts verbeux (`reports/transfer_t4/*/log.txt`, 47–93 Mo) et grilles complètes `30×16` (`reals.png`, `fakes000040.png`, 58–69 Mo), remplacés dans Git par `stats.jsonl`, `training_options.json`, `comparison_val.*`, les extraits `6×6` et les courbes PNG ;
+- sources brutes PlantVillage ([Kaggle `emmarex/plantdisease`](https://www.kaggle.com/datasets/emmarex/plantdisease)) et PlantDoc ([GitHub `pratikkayal/PlantDoc-Dataset`](https://github.com/pratikkayal/PlantDoc-Dataset)).
+
+Pour reproduire l'entraînement sur Colab, déposer `train_256.zip`, `val_256.zip` et l'archive du code dans Google Drive (`Mon Drive/AgroSynth_Gen/`) ou les récupérer via Git LFS si un stockage distant est activé.
 
 ```bash
-pip install imagehash pyyaml
-git clone https://github.com/pratikkayal/PlantDoc-Dataset.git
-python scripts/prepare_data.py --config configs/base.yaml \
-  --pv-root /kaggle/input/datasets/emmarex/plantdisease/PlantVillage \
-  --pd-root PlantDoc-Dataset \
-  --out-dir /kaggle/working/data \
-  --reports-dir /kaggle/working/reports \
-  --sizes 128 256 --make-zips
+# 1. Créer un environnement virtuel et installer PyTorch adapté (CPU ou CUDA) puis les dépendances
+python -m pip install -r requirements.txt
+
+# 2. Cloner NVlabs StyleGAN2-ADA au commit épinglé (sans le modifier localement)
+git clone https://github.com/NVlabs/stylegan2-ada-pytorch.git third_party/stylegan2-ada-pytorch
+git -C third_party/stylegan2-ada-pytorch checkout d72cc7d041b42ec8e806021a205ed9349f87c6a4
+
+# 3. Lancer la suite de tests unitaires (15/15 attendus)
+python -B -m pytest -q -p no:cacheprovider
 ```
 
-Pour auditer le jeu déjà déposé dans `data/` et régénérer les manifestes CSV et graphiques de contrôle :
+---
+
+## Commandes de reproduction
 
 ```bash
-python scripts/audit_data.py --data-dir data --reports-dir reports
+# A. Export natif 256x256 (0 agrandissement) et audit anti-fuite complet
+python -B scripts/export_train_256.py
+python -B scripts/export_val_256.py
+python -B scripts/audit_data_full.py
+
+# B. Vérification du transfert strict FFHQ-256 (sans broadcast) et dry-run
+python -B scripts/train_transfer.py --verify-transfer-only --verify-resume ffhq256 --verify-c-dim 6
+python -B scripts/train_transfer.py \
+  --expected-data-sha256 82bb09fce86bcf8f178ad8c414e8166719e5fe50bfbdc40de4c38d8189d39013 \
+  --outdir /tmp/dry_run_check --data data/train_256.zip \
+  --cond=1 --cfg=paper256 --resume=ffhq256 --batch=16 --mirror=1 \
+  --snap=2 --metrics=none --seed=42 --kimg=20 --gamma=1 --dry-run
+
+# C. Entraînement Colab T4 : 20 kimg puis reprise +40 kimg puis reprise +40 kimg (~100 kimg)
+# Voir notebooks/colab_stylegan2_transfer_t4.ipynb pour les patchs PyTorch 2.x et les 3 segments.
+python -B scripts/train_transfer.py \
+  --expected-data-sha256 82bb09fce86bcf8f178ad8c414e8166719e5fe50bfbdc40de4c38d8189d39013 \
+  --outdir /content/drive/MyDrive/AgroSynth_Gen/runs_transfer_t4/trial_gamma1 \
+  --data /content/data_local/train_256.zip \
+  --cond=1 --cfg=paper256 --resume=ffhq256 --batch=16 --mirror=1 \
+  --snap=2 --metrics=none --seed=42 --kimg=20 --gamma=1
+
+# D. Évaluation sur Validation (val_256.zip, 450 vs 450, ψ=0.7, seed 42)
+python -B scripts/eval_gan_val.py \
+  --val-archive /content/data_local/val_256.zip \
+  --candidate gamma1_20kimg=<SNAPSHOT_20K> \
+  --candidate gamma1_60kimg=<SNAPSHOT_60K> \
+  --candidate gamma1_100kimg=<SNAPSHOT_100K> \
+  --per-class 75 --truncation 0.7 --seed-start 42 --device cuda --output <OUT_DIR>
 ```
 
-Avec la même graine (`42`), les partitions obtenues sont identiques.
+---
 
-## Utiliser les données
+## Données et résultats principaux
 
-- **Génération (StyleGAN2-ADA)** : utiliser `data/train/` ; les étiquettes de classe sont dans `data/train/dataset.json`.
-- **Classification et évaluation** : Train pour l'entraînement, Val pour les seuils et le choix des paramètres, Test pour l'évaluation finale (à ne pas utiliser pour régler quoi que ce soit), `data/external_plantdoc/` pour le test externe.
+### Données (6 classes de tomate)
+- **PlantVillage** : `9 350` images natives `256×256` RGB → **`9 316`** après déduplication intra-classe (`−34` : 14 doublons exacts + 20 pHash ≤ 4 sur 8 orientations).
+- **Partitions (0 fuite vérifiée)** : **900 Train** (150/classe, rareté simulée), **450 Val** (75/classe), **450 Test** (75/classe), **8 406** clusters Train admissibles listés dans `reports/train_full_admissible.csv`.
+- **PlantDoc (test externe)** : **597** livrées (**595** évaluées après exclusion d'un doublon exact inter-classes `tomato_V8.jpg`).
+- **Correction résolution** : `archives/train_rebuilt.zip` (agrandi `128→256`, MAE `8,17/255`) remplacé par `data/train_256.zip` et `data/val_256.zip` natifs (voir [`reports/dataset_before_after.md`](reports/dataset_before_after.md)).
 
-## Avancement
+### Nouveau GAN par transfert FFHQ-256 (`src/gan/transfer.py` : 97,91 % G, 91,02 % D)
+Évaluation sur `val_256.zip` (`450 vs 450`, `seed = 42`, troncature `0,7`, `75/classe`, `--gamma=1`, `lr = 0,0025`, `batch = 16`, lue dans [`reports/transfer_t4/val_eval_20_60_100kimg/comparison_val.json`](reports/transfer_t4/val_eval_20_60_100kimg/comparison_val.json)). Le **KID non biaisé** est le critère principal de sélection ; le FID sur Val enregistré dans le JSON est donné strictement à titre indicatif (biais positif à `N=450` ; aucun `fid50k_full` NVlabs calculé pendant l'entraînement avec `--metrics=none`).
 
-- [x] Collecte, nettoyage et partitionnement des données
-- [x] Data Card et graphiques de distribution
-- [ ] Entraînement StyleGAN2-ADA : baseline A et amélioration B
-- [ ] Classifieur auxiliaire et filtrage C
-- [ ] Expériences de classification (réel / réel + augmentation / réel + synthétique, 3 graines minimum)
-- [ ] Test externe sur PlantDoc
-- [ ] Rapport scientifique et démonstration
+| Modèle / Segment | Budget (durée) | KID (Val) | KID sub. (±σ) | FID Val* (`N=450`) | Écrêtage brut | Observation visuelle *(non mesurée)* |
+|---|---:|---:|---:|---:|---:|---|
+| `gamma1_20kimg` | 20 kimg (`27 min 36 s`) | 0,2578 | 0,2591 ± 0,0093 | 254,62* | 0,01 % (0,0 %) | Visages FFHQ teintés de vert |
+| `gamma1_60kimg` (`20+40`) | 60 kimg (`+53 min 34 s`) | 0,0285 | 0,0286 ± 0,0032 | 61,11* | 0,11 % (0,1 %) | Feuilles reconnaissables |
+| **`gamma1_100kimg` (`20+40+40`)** | **100 kimg (`+53 min 38 s`)** | **0,0232** | **0,0232 ± 0,0033** | **54,09*** | **0,17 % (0,2 %)** | **Meilleur modèle** (`Healthy` plus net, `Early_Blight` / `Septoria` / début `Late_Blight` ; `Bacterial_Spot` et `Leaf_Mold` proches de feuilles saines) |
+| Essai `--gamma=10` | — | non réalisé | non réalisé | non réalisé | non réalisé | Non lancé par manque de temps |
+| *Pilote A (indicatif, 600 vs 900 Train)* | *1,008 kimg* | *non calculé* | *—* | *382,39 (Train)* | *80,13 %* | *128 agrandies, sans transfert (protocole différent)* |
+| *Pilote A (indicatif, 60 vs 60 `G_ema`)* | *1,008 kimg* | *0,5249* | *—* | *419,92 (Train)* | *82,49 % PNG* | *Ne pas mélanger avec l'évaluation 600 vs 900* |
 
-## Références
+- **Gain (avec prudence)** : KID divisé par **`11,1`** entre 20 et 100 kimg (`0,2578 → 0,0232`) ; baisse légère entre 60 et 100 kimg (`0,0285 → 0,0232`) sur **1 seule seed** (significativité non démontrée).
+- **Exploratoire antérieur (`LeafCNN` 64×64, 3 seeds, ancien pilote saturé uniquement)** : Macro-F1 Test PV `79,49 %` (E1), `76,77 %` (E2), `79,34 %` (E3 5/cl.), `75,03 %` (E3 10/cl.) ; PlantDoc `10,34–11,62 %` ; filtrage C `0/60` avec garde qualité → E3-F bloquée.
 
-- Karras et al., *Training Generative Adversarial Networks with Limited Data* (StyleGAN2-ADA), 2020.
-- Hughes et Salathé, *An open access repository of images on plant health to enable the development of mobile disease diagnostics* (PlantVillage), 2015.
-- Singh et al., *PlantDoc: A Dataset for Visual Plant Disease Detection*, 2020.
+---
 
-*Références à vérifier (titres, années) avant le rapport final.*
+## Limites honnêtes et travaux non réalisés
+
+- **Conditionnement faible** : `Tomato_Bacterial_Spot` et `Tomato_Leaf_Mold` restent visuellement proches de feuilles saines à 100 kimg ; bords noirs et symétries excessives persistent.
+- **Non réalisé sur le modèle 100 kimg** : validation par classifieur indépendant (aucune classe validée), test anti-copie au plus proche voisin Train, `fid50k_full` en cours d'entraînement, filtrage C et classification E3/E3-F (ratios `0,5` et `1`).
+- **Non réalisé également** : essai comparatif `--gamma=10` (`--gamma=1` imposé par le temps), entraînement GPU de l'amélioration B (Class Coherence Loss, vérifiée CPU uniquement).
+- **Reprises & protocole** : les reprises `--resume` ne restaurent ni Adam ni la probabilité ADA `p` ; **Test PlantVillage et PlantDoc ont déjà été consultés** lors des expériences exploratoires ; PlantDoc contient des doublons inter-classes internes (1 exact exclu + 5 paires `pHash = 0`).
+
+---
+
+## Livrables du projet
+
+- **Dataset avant / après & audit anti-fuite** : [`reports/dataset_before_after.md`](reports/dataset_before_after.md), [`reports/dataset_before_after.png`](reports/dataset_before_after.png), [`reports/data_checks.md`](reports/data_checks.md), [`reports/data_card.md`](reports/data_card.md)
+- **Notebooks Colab T4 finalisés** : [`notebooks/AgroSynth_Gen_Colab_T4_Final.ipynb`](notebooks/AgroSynth_Gen_Colab_T4_Final.ipynb) *(version nettoyée autonome)* et [`notebooks/colab_stylegan2_transfer_t4.ipynb`](notebooks/colab_stylegan2_transfer_t4.ipynb)
+- **Résultats bruts & courbes Colab T4** : [`reports/transfer_t4/`](reports/transfer_t4/) (`comparison_val.json`, `comparison_val_grid.png`, `stats.jsonl`, `training_options.json`, extraits `6×6`, `transfer_losses.png`)
+- **Inventaire & synthèse** : [`reports/inventaire_projet.md`](reports/inventaire_projet.md), [`reports/rapport_final.md`](reports/rapport_final.md), [`reports/README.md`](reports/README.md)
+- **Livrables académiques compilés *(hors Git — conservés localement / remis séparément)*** : rapport LaTeX/PDF (`reports/latex/`), article IEEE (`reports/ieee/`) et présentation (`reports/presentation/`).
+
+---
+
+## Références principales
+
+- Goodfellow et al., *Generative Adversarial Nets*, NeurIPS, 2014.
+- Mirza & Osindero, *Conditional Generative Adversarial Nets*, arXiv:1411.1784, 2014.
+- Karras et al., *Training Generative Adversarial Networks with Limited Data (StyleGAN2-ADA)*, NeurIPS, 2020.
+- Wang et al., *Transferring GANs: Generating Images from Limited Data*, ECCV, 2018.
+- Mo et al., *Freeze the Discriminator: a Simple Baseline for Fine-Tuning GANs*, arXiv:2002.10964, 2020.
+- Bińkowski et al., *Demystifying MMD GANs (KID)*, ICLR, 2018.
+- Heusel et al., *GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium (FID)*, NeurIPS, 2017.
+- Hughes & Salathé, *An Open Access Repository of Images on Plant Health (PlantVillage)*, arXiv:1511.08060, 2015.
+- Singh et al., *PlantDoc: A Dataset for Visual Plant Disease Detection*, ACM IKDD CoDS-COMAD, 2020.

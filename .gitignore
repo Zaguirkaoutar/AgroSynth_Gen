@@ -1,26 +1,56 @@
 .venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 .env
 .DS_Store
 
-# Données et artefacts volumineux
-data/raw/*
-data/interim/*
-data/processed/*
-!data/raw/**/.gitkeep
-!data/interim/**/.gitkeep
-!data/processed/**/.gitkeep
-outputs/checkpoints/*
-outputs/generated/*
-outputs/classifiers/*
-outputs/metrics/*
-outputs/figures/*
+# Données, archives et artefacts volumineux (hors Git — utiliser Google Drive ou Git LFS)
+/data/*
+!/data/interim/
+/data/interim/*
+!/data/interim/.gitkeep
+!/data/metadata/
+/data/metadata/*
+!/data/metadata/.gitkeep
+archives/
+checkpoints/
+diagnostic_checkpoint_evolution/
+diagnostic_comparison/
+diagnostic_truncation/
+outputs/*
 !outputs/**/.gitkeep
+third_party/stylegan2-ada-pytorch/
 
-# Journaux
+# Modèles, archives compressées et sorties lourdes
+*.zip
+*.tar
+*.tar.gz
+*.pt
+*.pth
+*.pkl
+*.ckpt
+*.npy
+*.npz
+
+# Journaux bruts lourds (>45 Mo), grilles complètes 30x16 (>55 Mo) et verrous Office
+# (les stats.jsonl, training_options.json, comparison_val.*, extraits 6x6 et courbes restent versionnés)
 *.log
+*.tmp
+*.bak
+~$*
+reports/transfer_t4/*/log.txt
+reports/transfer_t4/100/reals.png
+reports/transfer_t4/100/fakes000040.png
 runs/
 wandb/
-*.zip
+reports/baseline_a/
+
+# Dossiers de génération des livrables académiques (rapports LaTeX, IEEE, PPTX — gardés localement, hors Git)
+ieee_final/
+reports/ieee/
+reports/latex/
+reports/presentation/
+reports/figures_rapport/

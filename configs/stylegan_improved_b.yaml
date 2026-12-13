@@ -1,0 +1,37 @@
+﻿upstream: third_party/stylegan2-ada-pytorch
+dataset:
+  manifest: data/splits/train.csv
+  processed_root: data/train
+  classes: configs/classes.yaml
+  source: PlantVillage
+  bundle: data/stylegan/baseline_a
+  resolution: 256
+training:
+  outdir: checkpoints/improved_b
+  reports: reports/improved_b
+  seeds: [42, 123, 2024]
+  gpus: 1
+  cfg: paper256
+  G_lr: 0.0015
+  D_lr: 0.0015
+  r1_gamma: 10
+  batch: 16
+  workers: 2
+  kimg: 1000
+  snapshot_ticks: 125  # Même cadence que Baseline A pour la comparaison A/B.
+  metrics: [fid50k_full]
+generation:
+  outdir: data/synthetic/improved_b
+  seeds: [42, 123, 2024]
+  truncation: 0.7
+
+coherence:
+  # Valeur initiale à évaluer avec le vrai classificateur auxiliaire.
+  weight: 0.1
+  classifier:
+    module: src.classifier
+    checkpoint: outputs/classification_cpu_paired/E1_42.pt
+    # LeafCNN reçoit des tenseurs RGB dans [0, 1].
+    image_size: 64
+    mean: [0.0, 0.0, 0.0]
+    std: [1.0, 1.0, 1.0]

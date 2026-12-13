@@ -1,0 +1,70 @@
+{
+  "val_source": {
+    "type": "zip",
+    "path": "/content/data_local/val_256.zip",
+    "sha256": "72aaec5fccbb09771d7f7bd833dedc6ae8992b16df86985c529bf933fffbe68f"
+  },
+  "val_count": 450,
+  "per_class_generated": 75,
+  "seed_start": 42,
+  "truncation": 0.7,
+  "detector_sha256": "f58cb9b6ec323ed63459aa4fb441fe750cfe39fafad6da5cb504a16f19e958f4",
+  "classes": [
+    "Tomato_Bacterial_Spot",
+    "Tomato_Early_Blight",
+    "Tomato_Healthy",
+    "Tomato_Late_Blight",
+    "Tomato_Leaf_Mold",
+    "Tomato_Septoria_Leaf_Spot"
+  ],
+  "candidates": {
+    "gamma1_20kimg": {
+      "snapshot": "/content/drive/MyDrive/AgroSynth_Gen/runs_transfer_t4/trial_gamma1/00001-train_256-cond-mirror-paper256-gamma1-kimg20-batch16-resumeffhq256/network-snapshot-000020.pkl",
+      "snapshot_sha256": "cc7c74d4e564b9a2fec442705012958f13d9a3820460112cc8383567ec0f8fee",
+      "n_generated": 450,
+      "kid_val_full": 0.2578375632726466,
+      "kid_val_subsampled": {
+        "mean": 0.2591132519242483,
+        "std": 0.009316941757264998,
+        "subset_size": 100,
+        "num_subsets": 100
+      },
+      "fid_val": 254.62021170793662,
+      "raw_clipping_fraction": 0.00012088351779513889,
+      "png_endpoint_fraction": 0.00016845703125
+    },
+    "gamma1_60kimg": {
+      "snapshot": "/content/drive/MyDrive/AgroSynth_Gen/runs_transfer_t4/continued_gamma1/00000-train_256-cond-mirror-paper256-gamma1-kimg40-batch16-resumecustom/network-snapshot-000040.pkl",
+      "snapshot_sha256": "03f46f3e28ec4848647670aac09c86d0cf6f270d0652fce3c5066a3accdd37b8",
+      "n_generated": 450,
+      "kid_val_full": 0.028487240035205197,
+      "kid_val_subsampled": {
+        "mean": 0.02859957372804362,
+        "std": 0.003165003957519578,
+        "subset_size": 100,
+        "num_subsets": 100
+      },
+      "fid_val": 61.11115748793239,
+      "raw_clipping_fraction": 0.0010732014973958333,
+      "png_endpoint_fraction": 0.0012706163194444444
+    },
+    "gamma1_100kimg": {
+      "snapshot": "/content/drive/MyDrive/AgroSynth_Gen/runs_transfer_t4/continued_gamma1/00001-train_256-cond-mirror-paper256-gamma1-kimg40-batch16-resumecustom/network-snapshot-000040.pkl",
+      "snapshot_sha256": "ec4d3ab5aae3f5f9fa905efa6a0084ff751a252e6ef6123573b140367bbe272e",
+      "n_generated": 450,
+      "kid_val_full": 0.023150857805625424,
+      "kid_val_subsampled": {
+        "mean": 0.023165971451204408,
+        "std": 0.003328378861230033,
+        "subset_size": 100,
+        "num_subsets": 100
+      },
+      "fid_val": 54.08745510701408,
+      "raw_clipping_fraction": 0.001726040310329861,
+      "png_endpoint_fraction": 0.0020288425021701387
+    }
+  },
+  "best_candidate": "gamma1_100kimg",
+  "best_snapshot": "/content/drive/MyDrive/AgroSynth_Gen/runs_transfer_t4/continued_gamma1/00001-train_256-cond-mirror-paper256-gamma1-kimg40-batch16-resumecustom/network-snapshot-000040.pkl",
+  "selection_criterion": "lowest kid_val_full on PlantVillage Val (no Test/PlantDoc access)"
+}

@@ -1,0 +1,58 @@
+{
+  "expected_sha256": "ff4e29ec7638c230b63137e6646ed416faa0cdee57abd541c5438835bd0ebc60",
+  "rebuilt_image_count": 900,
+  "historical_matches": [],
+  "archives": [
+    {
+      "path": "C:\\Users\\CEPC~1\\AppData\\Local\\Temp\\agrosynth-validation-krjrc3hm\\train_bundle\\train.zip",
+      "bytes": 177427034,
+      "sha256": "daed8b371595a638cf13e1f35ccfc91b3819d4b979481436b9b0c72760455cbb",
+      "nested_train": []
+    },
+    {
+      "path": "C:\\Users\\Ce Pc\\Downloads\\AgroSynth_Baseline_A_seed42_T4 (1).zip",
+      "bytes": 671995056,
+      "sha256": "c0a86be55f386c4a52e77b4afcbcd35cc0cb3471f76b2450416cdfb6ccc32962",
+      "nested_train": []
+    },
+    {
+      "path": "C:\\Users\\Ce Pc\\Downloads\\AgroSynth_Baseline_A_seed42_T4.zip",
+      "bytes": 671995056,
+      "sha256": "c0a86be55f386c4a52e77b4afcbcd35cc0cb3471f76b2450416cdfb6ccc32962",
+      "nested_train": []
+    },
+    {
+      "path": "C:\\Users\\CEPC~1\\AppData\\Local\\Temp\\AgroSynth_Colab_elhv5o6n\\AgroSynth_Gen_Colab.zip",
+      "bytes": 178645138,
+      "sha256": "39f12f1bb9561c94039497e5f4eb361dbd297e2a8d4ece0c7c731f884c9bab0e",
+      "nested_train": [
+        {
+          "entry": "AgroSynth_Gen/data/stylegan/baseline_a/train.zip",
+          "sha256": "0af8f19ce0869305c1449e56ad7bd77a93d1ea297d9ebacac17d284c50e0cdf6",
+          "image_count": 900,
+          "matching_decoded_pixels_labels_format_mode_dimensions": 900,
+          "same_order": true,
+          "matching_decompressed_entries": 901
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\CEPC~1\\AppData\\Local\\Temp\\agrosynth-input-2uhtpmwv\\AgroSynth_Colab.zip",
+      "bytes": 27474398,
+      "sha256": "a5ae340b11b5a873f2649efc351a30530f84d5ddbb2cfd89dec76561bc167fdc",
+      "nested_train": []
+    },
+    {
+      "path": "outputs\\autonomous_completion\\raw_candidate_PlantDoc.zip",
+      "bytes": 984592720,
+      "sha256": "94e2b99a500a63efbd48923ed48588fbb01f9b1db66a2d3b5c24eed6466da20f",
+      "nested_train": []
+    },
+    {
+      "path": "outputs\\autonomous_completion\\raw_candidate_PlantVillage.zip",
+      "bytes": 689512690,
+      "sha256": "31503970274c82dd26ddb1decb8cf3e7d49bc0420b4281b23abc0201bffce097",
+      "nested_train": []
+    }
+  ]
+}

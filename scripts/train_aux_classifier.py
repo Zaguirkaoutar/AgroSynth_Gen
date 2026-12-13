@@ -1,7 +1,5 @@
-"""Entraîner le classifieur auxiliaire uniquement sur Train."""
-
-def main():
-    print("À compléter : entraînement du classifieur auxiliaire.")
+"""Train an auxiliary classifier on real Train and select its checkpoint on Val."""
+from train_classifier import main
 
 if __name__ == "__main__":
-    main()
+    main(auxiliary=True)
